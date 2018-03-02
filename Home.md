@@ -1,1 +1,1 @@
-Welcome to the ludicrousdb wiki!-rst
+Welcome to the ludicrousdb wiki!
