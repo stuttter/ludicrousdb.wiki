@@ -1,31 +1,43 @@
-## What can I do with LudicrousDB that I can't do with WPDB?
+# Frequently asked questions
 
-WordPress.org, the most complex LudicrousDB installation, manages millions of tables spanning thousands of databases. Dynamic configuration logic allows LudicrousDB to compute the location of tables by querying a central database. Custom scripts constantly balance database server resources by migrating tables and updating their locations in the central database.
+## What does LudicrousDB add to `wpdb`?
 
-Stretch your imagination. You could create a dynamic configuration using persistent caching to gather intelligence about the state of the network. The only constant is the name of the configuration file. The rest, as they say, is PHP.
+LudicrousDB can route different tables or queries to different datasets, balance reads across replicas, prefer servers by topology, account for replica lag, and fall back between eligible connections.
 
-## How does LudicrousDB support replication?
+Its dynamic callbacks can consult a persistent cache or another service to locate a table. Large installations can therefore maintain a mapping outside the application and change it without hard-coding every table in `db-config.php`.
 
-LudicrousDB does not provide replication services. That is done by configuring MySQL servers for replication. LudicrousDB can then be configured to use these servers appropriately, e.g. by connecting to primary servers to perform write queries.
+## Does LudicrousDB create, copy, or move databases and tables?
 
-## How does LudicrousDB support load balancing?
+No. It routes queries to existing databases. Provisioning, schema creation, data migration, replication, backups, and failover orchestration belong to your database and deployment tooling.
 
-LudicrousDB randomly selects database connections from priority groups that you configure. The most advantageous connections are tried first. Thus you can optimize your configuration for network topology, hardware capability, or any other scheme you invent.
+## How does replication work?
 
-## How does LudicrousDB support failover?
+Configure replication in MySQL or your managed database platform, then tell LudicrousDB which servers may receive reads and writes. See [[Primary and Replica Databases|2.-Primary-&-Replica-Databases]] and [[Replication Lag|4.-Replication-Lag]].
 
-Failover describes how LudicrousDB deals with connection failures. When LudicrousDB fails to connect to one database, it tries to connect to another database that holds the same data. If replication hasn't been set up, LudicrousDB tries reconnecting a few times before giving up.
+## How does load balancing work?
 
-## How does LudicrousDB support partitioning?
+LudicrousDB randomly selects connections from the best available priority group. Lower positive `read` or `write` values are preferred over higher ones.
 
-LudicrousDB allows tables to be placed in arbitrary databases. It can use callbacks you write to compute the appropriate database for a given query. Thus you can partition your site's data according to your own scheme and configure LudicrousDB accordingly.
+## Does enabling writes on two servers create automatic primary failover?
 
-## Is there any advantage to using LudicrousDB with just one database server?
+No. Both servers must already be synchronized and safe to write through database-native clustering or another tested failover design. A connection fallback is not leader election.
 
-None that has been measured. LudicrousDB does at least try again before giving up connecting, so it might help in cases where the web server is momentarily unable to connect to the database server.
+## How does partitioning work?
 
-One way LudicrousDB differs from WPDB is that LudicrousDB does not attempt to connect to a database until a query is made. Thus a site with sufficiently aggressive persistent caching could remain read-only accessible despite the database becoming unreachable.
+Dataset callbacks inspect the current query and `$wpdb` state, then return the logical dataset that owns the table. See [[Partitioning Recipes]] for examples and migration cautions.
 
-## What if all database servers for a dataset go down?
+## Is there an activation screen?
 
-Since LudicrousDB attempts a connection only when a query is made, your WordPress installation will not kill the site with a database error, but will let the code decide what to do next on an unsuccessful query. If you want to do something different, like setting a custom error page or kill the site, you need to define the 'db_connection_error' callback in your db-config.php.
+No. LudicrousDB is a database drop-in, not a conventional plugin with an activation workflow. Install one code copy, add the drop-in files, and verify the active `$wpdb` class as described in [[Installation|0.-Installation]].
+
+## Is there an advantage with only one database server?
+
+No performance advantage has been measured. LudicrousDB does retry connections and delays connecting until a query is needed, so a heavily cached site may remain partially available when its database is temporarily unreachable.
+
+## What happens if every server for a dataset is down?
+
+The query fails after eligible connections and retries are exhausted. Register a `db_connection_error` callback in `db-config.php` if the application should render a custom response or stop in a specific way.
+
+## Where should I ask for help?
+
+See [[Support and Security]] before posting configuration or logs. Never include passwords, private keys, connection strings, or other credentials in a public issue or discussion.
