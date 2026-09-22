@@ -17,6 +17,8 @@ An **absent** `DB_CHARSET` does not mean an empty charset: LudicrousDB starts fr
 
 When `DB_CHARSET` specifies a non-`utf8mb4` charset and `DB_COLLATE` is absent, LudicrousDB leaves the collation empty instead of pairing the custom charset with its `utf8mb4` fallback collation. Define a compatible collation only when you need one.
 
+Likewise, when constructor arguments override the charset but omit the collation, LudicrousDB leaves the collation empty rather than inheriting one chosen for the previous charset.
+
 ## When does the extra check run?
 
 The session `SELECT` runs only for an empty effective charset when a MySQLi connection is first configured or a cached connection needs to adopt newly changed object settings. The latter can occur if code changes `$wpdb->charset` or `$wpdb->collate` after the connection was opened. A changed cached link may also need a liveness probe before it can be reconfigured safely, particularly if a result is still active.
