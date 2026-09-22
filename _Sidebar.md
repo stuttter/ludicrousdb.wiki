@@ -3,6 +3,7 @@
 - [Home](Home)
 - [Installation](0.-Installation)
 - [Configuration](1.-Configuration)
+- [Character sets and collations](Character-Sets-and-Collations)
 - [Primary and replicas](2.-Primary-&-Replica-Databases)
 - [Network topology](3.-Network-Topology)
 - [Replication lag](4.-Replication-Lag)
