@@ -53,8 +53,8 @@ These are private implementation helpers, not extension points:
 | --- | --- |
 | `is_connection_charset_current()` | Compare the cached link's recorded settings with the current object settings without a database round trip. |
 | `refresh_cached_connection_charset()` | Reconfigure a reused link only after those settings change, while accounting for busy results and connection recovery. |
-| `remember_connection_charset()` | Record the settings last applied to a particular MySQLi link. |
+| `remember_connection_charset()` | Record the object settings associated with a MySQLi link. An explicit per-link override can differ from that record and persists until the object defaults change. |
 | `forget_connection_charset()` | Remove that record when a link closes or is replaced, so a later link cannot inherit stale state. |
 | `verify_default_connection_charset()` | Inspect client and server session charsets when an empty effective charset leaves the server default in control. |
 
-The record describes what LudicrousDB last configured; it cannot detect an out-of-band session change on every query without adding a database round trip to that hot path.
+The record is an in-memory refresh trigger, not a read-back of the current server session. It cannot detect an out-of-band session change on every query without adding a database round trip to that hot path.
