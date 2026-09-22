@@ -21,11 +21,11 @@ Likewise, when constructor arguments override the charset but omit the collation
 
 ## When does the extra check run?
 
-The session `SELECT` runs only for an empty effective charset when a MySQLi connection is first configured or a cached connection needs to adopt newly changed object settings. The latter can occur if code changes `$wpdb->charset` or `$wpdb->collate` after the connection was opened. A changed cached link may also need a liveness probe before it can be reconfigured safely, particularly if a result is still active.
+The session `SELECT` runs only for an empty effective charset when a MySQLi connection is first configured or a cached connection needs to adopt newly changed object settings. The latter can occur if code changes `$wpdb->charset` or `$wpdb->collate` after the connection was opened. A changed cached link may also need a liveness probe before it can be reconfigured safely, particularly if a result is still active. The check is per link within the current PHP request; its result is not shared through the WordPress object cache or retained for a fixed time across requests.
 
 Ordinary reuse of a cached link with unchanged settings compares an in-memory record and sends **no charset-validation query**. LudicrousDB does not continually inspect the session after arbitrary SQL changes made behind its back. If custom code issues `SET NAMES` directly, it is responsible for keeping the client and server settings safe and consistent.
 
-The check exists because an empty charset means LudicrousDB has not selected a known-safe encoding. The local MySQLi charset alone cannot show whether the server session was changed separately. Inspecting both sides lets LudicrousDB reject an unsupported initial session before using it for application queries; it is a one-time safeguard, not continuous monitoring.
+The check exists because an empty charset means LudicrousDB has not selected a known-safe encoding. The local MySQLi charset alone cannot show whether the server session was changed separately. Inspecting both sides lets LudicrousDB reject an unsupported initial session before using it for application queries; it is a one-time safeguard, not continuous monitoring. The observed charsets must each be supported, but need not match one another: the check does not choose a charset or promise identical client and connection settings.
 
 ## How do I avoid the session read-back query?
 
