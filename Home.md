@@ -12,6 +12,7 @@ databases, move tables, copy rows, or configure MySQL replication.
 
 - [Installation](0.-Installation)
 - [Configuration](1.-Configuration)
+- [Character sets and collations](Character-Sets-and-Collations)
 - [Primary and replica databases](2.-Primary-&-Replica-Databases)
 - [Network topology](3.-Network-Topology)
 - [Replication lag](4.-Replication-Lag)

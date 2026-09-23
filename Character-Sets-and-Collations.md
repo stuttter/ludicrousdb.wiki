@@ -1,6 +1,6 @@
 # Character sets and collations
 
-> The cached-connection behavior described below was merged in [pull request #226](https://github.com/stuttter/ludicrousdb/pull/226) for the planned 5.3.1 release. It is not part of 5.3.0. Check the release notes and your deployed version before relying on it in production.
+> The cached-connection behavior described below is available in [LudicrousDB 5.3.1](https://github.com/stuttter/ludicrousdb/releases/tag/5.3.1). It is not part of 5.3.0. Check your deployed version before relying on it in production.
 
 LudicrousDB's default charset is `utf8mb4`, with `utf8mb4_unicode_520_ci` as its default collation. A charset names the character encoding; a collation controls comparisons and sorting. `utf8mb4_unicode_520_ci` is **not** a charset and should not be placed in `DB_CHARSET` or `$wpdb->charset`.
 
