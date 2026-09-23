@@ -1,6 +1,6 @@
 # Character sets and collations
 
-> The cached-connection behavior described below is proposed in [pull request #226](https://github.com/stuttter/ludicrousdb/pull/226). It is not part of the 5.3.0 release. Check that pull request and the release notes before relying on it in production.
+> The cached-connection behavior described below was merged in [pull request #226](https://github.com/stuttter/ludicrousdb/pull/226) for the planned 5.3.1 release. It is not part of 5.3.0. Check the release notes and your deployed version before relying on it in production.
 
 LudicrousDB's default charset is `utf8mb4`, with `utf8mb4_unicode_520_ci` as its default collation. A charset names the character encoding; a collation controls comparisons and sorting. `utf8mb4_unicode_520_ci` is **not** a charset and should not be placed in `DB_CHARSET` or `$wpdb->charset`.
 
@@ -45,7 +45,7 @@ define( 'DB_COLLATE', 'utf8mb4_unicode_520_ci' );
 
 This avoids the **read-back** `SELECT`, not connection setup itself: a non-empty charset still requires MySQLi/`SET NAMES` commands when the link is configured. There is no separate switch to disable verification while continuing to use an empty effective charset. Test any charset or collation change against your actual MySQL/MariaDB versions and existing tables before deploying it.
 
-## Internal methods in pull request #226
+## Internal methods introduced by pull request #226
 
 These are private implementation helpers, not extension points:
 
